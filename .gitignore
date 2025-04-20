@@ -10,6 +10,7 @@
 *.userosscache
 *.sln.docstates
 api_keys.py
+**.sqlite**
 todo.txt
 
 # User-specific files (MonoDevelop/Xamarin Studio)
