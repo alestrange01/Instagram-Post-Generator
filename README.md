@@ -137,36 +137,36 @@ Questo progetto realizza un sistema agentico basato su grafo per assistere l’u
 
 ## Esempi di Casi d’Uso
 
-- **Chiedo se ha una programmazione per me**
-
-  > “Ho dei post programmati per la prossima settimana?”
-  > → Nodo `show_planned_posts`: mostra la lista dei post pianificati.
-  >
 - **Chiedo di creare una programmazione**
 
   > “Puoi programmare i prossimi post?”
   > → Nodo `propose_posts` + `confirm_post_plan`: propone una sequenza logica di topic, chiede conferma e salva.
   >
+- **Chiedo se ha una programmazione per me**
+
+  > “Ho dei post programmati per la prossima settimana?”
+  > → Nodo `show_planned_posts`: mostra la lista dei post pianificati.
+  >
 - **Chiedo dato un topic generico, i primi li rifiuto, gli altri li accetto**
 
   > “Suggeriscimi dei topic interessanti sull’intelligenza artificiale.”
   > → Nodo `propose_topics` + `user_validation`: l’utente può rifiutare/accettare topic, il ciclo si ripete finché non viene scelto un topic.
-  >
+  > Inizia il processo di revisione
 - **Do un topic da cercare su Wikipedia**
 
   > “Scrivi un articolo sulla storia delle reti neurali.”
   > → Nodo `search_router`: riconosce il carattere enciclopedico e usa Wikipedia.
-  >
+  > Inizia il processo di revisione
 - **Do un topic da cercare su Tavily**
 
   > “Scrivi un articolo su AutoSAM di Meta, cercando su internet.”
   > → Nodo `search_router`: rileva che il topic è recente/trending e usa Tavily.
-  >
+  > Inizia il processo di revisione
 - **Do un articolo**
 
   > L’utente fornisce direttamente un testo/articolo.
   > → Il sistema valuta se è già un post completo o se necessita di revisione/feedback.
-  >
+  > Inizia il processo di revisione
 
 ---
 
