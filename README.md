@@ -7,6 +7,16 @@
 Questo progetto realizza un sistema agentico basato su grafo per assistere l’utente nella creazione, revisione e pianificazione di post Instagram. Il sistema sfrutta fonti affidabili e tecniche di AI generativa, adattandosi automaticamente alla lingua dell’utente e integrando analisi di trend, ricerca fonti, generazione e revisione automatica dei contenuti.
 
 ---
+## 🧩 Sfide affrontate
+1. **Routing intelligente tra strumenti di ricerca**  
+   Una delle principali difficoltà è stata definire una logica robusta per decidere se usare `Tavily` o `Wikipedia`, combinando interpretazione semantica (es. se il topic è storico o emergente) con indicatori dinamici come `interest_score` e `spike_score` da Google Trends.
+
+2. **Interazione flessibile human-in-the-loop nella pianificazione**  
+   È stato necessario progettare una gestione fluida del feedback utente nella pianificazione dei post futuri. Il sistema doveva supportare non solo accettazioni o rifiuti totali, ma anche rifiuti parziali (es. “cambia solo il secondo topic”) o richieste di modifica nella logica della sequenza (da cronologica a tecnica, ecc.).
+
+3. **Parallelizzazione del filtro articoli per migliori prestazioni**  
+   Il filtraggio degli articoli per accuratezza e qualità era inizialmente sequenziale e lento. È stata introdotta la parallelizzazione (es. tramite `Send` e `ToolNode`) per ridurre la latenza e migliorare l’esperienza utente.
+---
 
 ## Architettura e Tecnologie
 
@@ -183,6 +193,12 @@ Il notebook genera automaticamente la visualizzazione del grafo agentico tramite
 3. Avviare il notebook `ProjectCCAI.ipynb` ed eseguire le celle.
 4. Interagire tramite input utente o comandi di esempio.
 
+---
+## 🚀 Sviluppi futuri
+- **Pubblicazione automatica dopo approvazione**: L’agente potrebbe essere esteso per pubblicare automaticamente il post una volta approvato dall’utente.
+- **Personalizzazione in base al profilo utente**: Integrare un modello delle preferenze dell’utente (es. stile, lunghezza, tono preferito) per adattare il contenuto generato.
+- **Supporto a contenuti multimediali**: Permettere all’agente di suggerire immagini, grafici o media rilevanti da accompagnare al post.
+- **Pianificazione e notifiche automatiche**: Integrare un sistema di calendario o notifiche per suggerire orari ottimali di pubblicazione e ricordare all’utente i post pianificati.
 ---
 
 **Progetto sviluppato per il corso CCAI – Cognitive Computing Artificial Intelligence**
