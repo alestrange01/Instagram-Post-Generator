@@ -38,12 +38,12 @@ Questo progetto realizza un sistema agentico basato su grafo per assistere l’u
   - Richiesta di suggerimenti
   - Richiesta di programmazione post
   - Richiesta di visualizzazione post programmati
-- Estrae il topic in modo sintetico e lo normalizza.
+- Estrae il topic in modo sintetico.
 
 ### 3. **Proposta e Validazione Topic**
 
 - Suggerisce 3 topic originali, evitando ripetizioni e topic già rifiutati/usati.
-- L’utente può accettare o rifiutare i topic proposti (anche parzialmente).
+- L’utente può accettare o rifiutare i topic proposti.
 - Se rifiutati, vengono proposti nuovi topic, aggiornando la lista dei rifiutati.
 
 ### 4. **Analisi Trend**
@@ -100,7 +100,7 @@ Questo progetto realizza un sistema agentico basato su grafo per assistere l’u
 
 - L’utente può chiedere una programmazione di post.
 - Il sistema propone una sequenza logica di 3 topic, con giustificazione.
-- L’utente può accettare o rifiutare la pianificazione.
+- L’utente può accettare o rifiutare la pianificazione, parzialmente o totalmente e cambiare la tipologia di pianificazione (logica/cronologica)
 
 ### 12. **Visualizzazione Post Programmati**
 
