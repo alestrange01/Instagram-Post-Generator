@@ -1,204 +1,210 @@
 # CCAI Mini Project 1 – Instagram Post Generator
 
-> **Progetto universitario per il corso CCAI – Cognitive Computing Artificial Intelligence**
+> **University project for the CCAI – Cognitive Computing Artificial Intelligence course**
 
 ## Overview
 
-Questo progetto realizza un sistema agentico basato su grafo per assistere l’utente nella creazione, revisione e pianificazione di post Instagram. Il sistema sfrutta fonti affidabili e tecniche di AI generativa, adattandosi automaticamente alla lingua dell’utente e integrando analisi di trend, ricerca fonti, generazione e revisione automatica dei contenuti.
+This project implements a graph-based agentic system to assist users in creating, revising, and planning Instagram posts. The system leverages reliable sources and generative AI techniques, automatically adapts to the user's language, and integrates trend analysis, source retrieval, content generation, and automated revision.
 
 ---
-## 🧩 Sfide affrontate
-1. **Routing intelligente tra strumenti di ricerca**  
-   Una delle principali difficoltà è stata definire una logica robusta per decidere se usare `Tavily` o `Wikipedia`, combinando interpretazione semantica (es. se il topic è storico o emergente) con indicatori dinamici come `interest_score` e `spike_score` da Google Trends.
+## 🧩 Challenges Faced
+1. **Smart routing between search tools**  
+   One of the main challenges was designing a robust logic to decide whether to use `Tavily` or `Wikipedia`, combining semantic interpretation (e.g., whether the topic is historical or emerging) with dynamic indicators such as `interest_score` and `spike_score` from Google Trends.
 
-2. **Interazione flessibile human-in-the-loop nella pianificazione**  
-   È stato necessario progettare una gestione fluida del feedback utente nella pianificazione dei post futuri. Il sistema doveva supportare non solo accettazioni o rifiuti totali, ma anche rifiuti parziali (es. “cambia solo il secondo topic”) o richieste di modifica nella logica della sequenza (da cronologica a tecnica, ecc.).
+2. **Flexible human-in-the-loop interaction for planning**  
+   It was necessary to design a smooth handling of user feedback during post planning. The system had to support not only full approvals or rejections, but also partial rejections (e.g., “change only the second topic”) or requests to change the logic of the sequence (from chronological to technical, etc.).
 
-3. **Parallelizzazione del filtro articoli per migliori prestazioni**  
-   Il filtraggio degli articoli per accuratezza e qualità era inizialmente sequenziale e lento. È stata introdotta la parallelizzazione (es. tramite `Send` e `ToolNode`) per ridurre la latenza e migliorare l’esperienza utente.
+3. **Parallelization of article filtering for better performance**  
+   Filtering articles for accuracy and quality was initially sequential and slow. Parallelization (e.g., using `Send` and `ToolNode`) was introduced to reduce latency and improve the user experience.
 ---
 
-## Architettura e Tecnologie
+## Architecture and Technologies
 
 - **Python 3.13**
-- **LangGraph**: orchestrazione agentica tramite grafo di stato
-- **LangChain & LangChain OpenAI**: orchestrazione LLM e strumenti
-- **OpenAI GPT-4o-mini**: generazione, comprensione, routing, validazione
-- **Tavily API**: ricerca web aggiornata
-- **Wikipedia API**: ricerca enciclopedica
-- **Google Trends (pytrends)**: analisi popolarità topic
-- **SQLite**: persistenza memoria utente e checkpoint
-- **Langfuse**: tracciamento e osservabilità
-- **Jupyter Notebook**: sviluppo e test interattivo
+- **LangGraph**: agentic orchestration via state graph
+- **LangChain & LangChain OpenAI**: LLM and tool orchestration
+- **OpenAI GPT-4o-mini**: generation, understanding, routing, validation
+- **Tavily API**: up-to-date web search
+- **Wikipedia API**: encyclopedic search
+- **Google Trends (pytrends)**: topic popularity analysis
+- **SQLite**: user memory and checkpoint persistence
+- **Langfuse**: tracing and observability
+- **Jupyter Notebook**: interactive development and testing
 
 ---
 
-## Funzionalità Dettagliate
+## 📌 Detailed Features
 
-### 1. **Gestione Input e Lingua**
+### 1. **Input and Language Handling**
 
-- Riconoscimento automatico della lingua utente (ISO 639-1).
-- Tutte le risposte e i topic sono generati nella lingua dell’utente.
-- Il sistema gestisce input multilingua (italiano, inglese, francese, ecc.).
+- Automatic detection of user input language (ISO 639-1).
+- All responses and topics are generated in the user's language.
+- The system handles multilingual input (Italian, English, French, etc.).
 
-### 2. **Router Intelligente**
+### 2. **Smart Router**
 
-- Analizza l’intento dell’utente:
-  - Topic fornito esplicitamente
-  - Richiesta di suggerimenti
-  - Richiesta di programmazione post
-  - Richiesta di visualizzazione post programmati
-- Estrae il topic in modo sintetico.
+- Analyzes user intent:
+  - Explicitly provided topic
+  - Request for suggestions
+  - Request to schedule posts
+  - Request to view scheduled posts
+- Extracts a concise topic from user input.
 
-### 3. **Proposta e Validazione Topic**
+### 3. **Topic Proposal and Validation**
 
-- Suggerisce 3 topic originali, evitando ripetizioni e topic già rifiutati/usati.
-- L’utente può accettare o rifiutare i topic proposti.
-- Se rifiutati, vengono proposti nuovi topic, aggiornando la lista dei rifiutati.
+- Suggests 3 original topics, avoiding repetitions and previously rejected/used topics.
+- The user can approve or reject the proposed topics.
+- If rejected, new topics are suggested and the rejected list is updated.
 
-### 4. **Analisi Trend**
+### 4. **Trend Analysis**
 
-- Decide se analizzare la popolarità del topic tramite Google Trends.
-- Calcola due metriche:
-  - **interest_score**: popolarità media annuale (0-100)
-  - **spike_score**: incremento recente di interesse
-- Queste metriche influenzano la scelta della fonte (Wikipedia vs Tavily).
+- Determines whether to analyze topic popularity via Google Trends.
+- Computes two metrics:
+  - **interest_score**: average popularity over the past year (0–100)
+  - **spike_score**: recent spike in interest
+- These metrics influence the source selection (Wikipedia vs Tavily).
 
-### 5. **Ricerca Fonti (Search Router)**
+### 5. **Source Selection (Search Router)**
 
-- Sceglie tra:
-  - **Wikipedia**: per argomenti storici/classici/definizioni
-  - **Tavily**: per news, trend, eventi recenti, tecnologie emergenti
-- La scelta è guidata sia da semantica che da trend score.
+- Chooses between:
+  - **Wikipedia**: for historical/classical/definitional topics
+  - **Tavily**: for news, trends, recent events, emerging technologies
+- The choice is guided by both semantic analysis and trend metrics.
 
-### 6. **Filtro Qualità Articoli**
+### 6. **Article Quality Filtering**
 
-- Ogni articolo trovato viene valutato su, viene utilizzata il workflow parallelizzation per avere una maggiore rapidità d'esecuzione valutando per ogni post:
-  - Accuratezza
-  - Qualità e coinvolgimento
-  - Rilevanza per il topic
-  - Affidabilità della fonte (se URL presente)
-- Solo articoli con punteggio alto vengono selezionati.
+- Each article is evaluated independently using parallel workflow execution for faster performance, based on:
+  - Accuracy
+  - Quality and engagement
+  - Topic relevance
+  - Source reliability (if URL is provided)
+- Only high-scoring articles are selected.
 
-### 7. **Generazione Post**
+### 7. **Post Generation**
 
-- Genera un post originale, strutturato per Instagram:
-  - Titolo accattivante (max 15 parole)
-  - Introduzione breve
-  - Contenuto suddiviso in paragrafi/punti chiave
-  - Chiusura con call to action
-- Il testo è sempre nella lingua dell’utente.
+- Generates an original, Instagram-friendly post:
+  - Catchy title (max 15 words)
+  - Brief introduction
+  - Content split into paragraphs/key points
+  - Closing with a call to action
+- The text is always in the user’s language.
 
-### 8. **Critica e Revisione**
+### 8. **Critique and Revision**
 
-- Il post viene criticato da un “assistente critico”, viene usata infatti la tecnica della self reflection:
-  - Analisi di accuratezza, qualità, engagement, coerenza linguistica
-  - Suggerimenti numerati e concreti per migliorare il testo
-- Il sistema applica le revisioni in modo mirato, senza riscrivere tutto.
+- The post is evaluated by a “critic assistant” using self-reflection techniques:
+  - Accuracy, quality, engagement, language consistency
+  - Numbered and specific suggestions for improvement
+- Revisions are applied selectively without rewriting the entire post.
 
-### 9. **Review e Feedback Utente**
+### 9. **User Review and Feedback**
 
-- L’utente può approvare o chiedere ulteriori revisioni, motivando il feedback.
-- Il ciclo revisione-feedback continua finché il post non è approvato.
+- The user can approve or request further revisions, providing feedback.
+- The review-feedback cycle continues until the post is approved.
 
-### 10. **Pubblicazione e Memoria**
+### 10. **Publishing and Memory**
 
-- I post approvati vengono salvati nella memoria utente (SQLite).
-- Vengono tracciati topic già usati, post pubblicati, e fonti utilizzate.
+- Approved posts are saved in the user's memory (SQLite).
+- The system tracks used topics, published posts, and utilized sources.
 
-### 11. **Pianificazione Post Futuri**
+### 11. **Future Post Planning**
 
-- L’utente può chiedere una programmazione di post.
-- Il sistema propone una sequenza logica di 3 topic, con giustificazione.
-- L’utente può accettare o rifiutare la pianificazione, parzialmente o totalmente e cambiare la tipologia di pianificazione (logica/cronologica)
+- The user can request a post schedule.
+- The system proposes a logical sequence of 3 topics, with justification.
+- The user can accept, partially reject, or modify the plan (e.g., switch from logical to chronological sequencing).
 
-### 12. **Visualizzazione Post Programmati**
+### 12. **View Scheduled Posts**
 
-- L’utente può chiedere la lista dei post già programmati.
+- The user can ask to view their scheduled posts.
 
-### 13. **Reset Stato**
 
-- Funzione di reset per test e sviluppo: cancella stato del grafo e memoria utente.
+### 13. **State Reset**
 
----
-
-## Logica del Grafo (Nodi Principali)
-
-- **input**: rileva lingua e acquisisce messaggio utente
-- **router**: decide percorso (topic, suggerimento, pianificazione, ecc.)
-- **propose_topics**: suggerisce topic originali
-- **user_validation**: gestisce feedback utente sui topic
-- **analyze_trend**: decide se analizzare popolarità topic
-- **trend_tool_node**: esegue Google Trends analysis
-- **search_router**: sceglie tra Wikipedia e Tavily
-- **search_tools_node**: esegue ricerca fonti
-- **filter**: valuta qualità articoli
-- **draft_article**: genera il post
-- **critic**: fornisce feedback strutturato
-- **revision**: applica correzioni
-- **review**: gestisce feedback utente sul post
-- **publish**: salva post e aggiorna memoria
-- **propose_posts**: propone sequenza di topic per programmazione
-- **confirm_post_plan**: chiede conferma sulla programmazione
-- **save_planned_posts**: salva la programmazione
-- **show_planned_posts**: mostra i post programmati
+- Reset function for testing and development: clears graph state and user memory.
 
 ---
 
-## Esempi di Casi d’Uso
+## Graph Logic (Main Nodes)
 
-- **Chiedo di creare una programmazione**
-
-  > “Puoi programmare i prossimi post?”
-  > → Nodo `propose_posts` + `confirm_post_plan`: propone una sequenza logica di topic, chiede conferma e salva.
-  >
-- **Chiedo se ha una programmazione per me**
-
-  > “Ho dei post programmati per la prossima settimana?”
-  > → Nodo `show_planned_posts`: mostra la lista dei post pianificati.
-  >
-- **Chiedo dato un topic generico, i primi li rifiuto, gli altri li accetto**
-
-  > “Suggeriscimi dei topic interessanti sull’intelligenza artificiale.”
-  > → Nodo `propose_topics` + `user_validation`: l’utente può rifiutare/accettare topic, il ciclo si ripete finché non viene scelto un topic.
-  > Inizia il processo di revisione
-- **Do un topic da cercare su Wikipedia**
-
-  > “Scrivi un articolo sulla storia delle reti neurali.”
-  > → Nodo `search_router`: riconosce il carattere enciclopedico e usa Wikipedia.
-  > Inizia il processo di revisione
-- **Do un topic da cercare su Tavily**
-
-  > “Scrivi un articolo su AutoSAM di Meta, cercando su internet.”
-  > → Nodo `search_router`: rileva che il topic è recente/trending e usa Tavily.
-  > Inizia il processo di revisione
-- **Do un articolo**
-
-  > L’utente fornisce direttamente un testo/articolo.
-  > → Il sistema valuta se è già un post completo o se necessita di revisione/feedback.
-  > Inizia il processo di revisione
+- **input**: detects language and captures the user's message  
+- **router**: decides the path (given topic, suggestion, scheduling, etc.)  
+- **propose_topics**: suggests original topics  
+- **user_validation**: handles user feedback on proposed topics  
+- **analyze_trend**: determines whether to analyze topic popularity  
+- **trend_tool_node**: performs Google Trends analysis  
+- **search_router**: chooses between Wikipedia and Tavily  
+- **search_tools_node**: performs source search  
+- **filter**: evaluates article quality  
+- **draft_article**: generates the Instagram post  
+- **critic**: provides structured feedback  
+- **revision**: applies targeted revisions  
+- **review**: handles user feedback on the post  
+- **publish**: saves the post and updates memory  
+- **propose_posts**: proposes a sequence of topics for planning  
+- **confirm_post_plan**: asks for confirmation of the planned topics  
+- **save_planned_posts**: saves the post schedule  
+- **show_planned_posts**: displays scheduled posts  
 
 ---
 
-## Visualizzazione Grafo
+## Example Use Cases
 
-Il notebook genera automaticamente la visualizzazione del grafo agentico tramite diagramma Mermaid o PNG, mostrando tutti i nodi e le transizioni condizionali.
-**Esempio output:**
+- **Request to create a post schedule**
+
+  > “Can you schedule my next posts?”
+  > → Node `propose_posts` + `confirm_post_plan`: proposes a logical sequence of topics, asks for confirmation, and saves the plan.
+
+- **Request to check if a schedule exists**
+
+  > “Do I have any posts scheduled for next week?”
+  > → Node `show_planned_posts`: displays the list of scheduled posts.
+
+- **Request for topic suggestions, some rejected, others accepted**
+
+  > “Suggest some interesting topics on artificial intelligence.”
+  > → Node `propose_topics` + `user_validation`: the user can reject or accept topics, and the cycle continues until a topic is chosen.  
+  > The review process then begins.
+
+- **Provide a topic meant for Wikipedia search**
+
+  > “Write an article about the history of neural networks.”
+  > → Node `search_router`: recognizes the encyclopedic nature of the topic and uses Wikipedia.  
+  > The review process then begins.
+
+- **Provide a topic meant for Tavily search**
+
+  > “Write an article about AutoSAM by Meta, using online sources.”
+  > → Node `search_router`: detects that the topic is recent/trending and uses Tavily.  
+  > The review process then begins.
+
+- **Provide a full article directly**
+
+  > The user provides a complete text or article.
+  > → The system evaluates whether it's already a complete post or needs review/feedback.  
+  > The review process then begins.
+
+---
+
+## Graph Visualization
+
+The notebook automatically generates a visualization of the agentic graph using a Mermaid diagram or PNG format, showing all nodes and conditional transitions.  
+**Example output:**  
 ![Graph visualization](graph.jpeg)
 
-## Esecuzione
+## Execution
 
-1. Clonare il repository e installare i requirements (`pip install ...`).
-2. Inserire le API key in `api_keys.py`.
-3. Avviare il notebook `ProjectCCAI.ipynb` ed eseguire le celle.
-4. Interagire tramite input utente o comandi di esempio.
+1. Clone the repository and install the requirements (`pip install ...`).
+2. Add your API keys in `api_keys.py`.
+3. Launch the notebook `ProjectCCAI.ipynb` and run the cells.
+4. Interact through user inputs or the provided example commands.
 
 ---
-## 🚀 Sviluppi futuri
-- **Pubblicazione automatica dopo approvazione**: L’agente potrebbe essere esteso per pubblicare automaticamente il post una volta approvato dall’utente.
-- **Personalizzazione in base al profilo utente**: Integrare un modello delle preferenze dell’utente (es. stile, lunghezza, tono preferito) per adattare il contenuto generato.
-- **Supporto a contenuti multimediali**: Permettere all’agente di suggerire immagini, grafici o media rilevanti da accompagnare al post.
-- **Pianificazione e notifiche automatiche**: Integrare un sistema di calendario o notifiche per suggerire orari ottimali di pubblicazione e ricordare all’utente i post pianificati.
+## 🚀 Future Developments
+
+- **Automatic publishing after approval**: The agent could be extended to automatically publish the post once it has been approved by the user.
+- **User profile-based personalization**: Integrate a preference model (e.g., style, length, tone) to tailor content generation to the user.
+- **Support for multimedia content**: Enable the agent to suggest relevant images, graphics, or media to accompany the post.
+- **Scheduling and automatic notifications**: Integrate a calendar or notification system to suggest optimal posting times and remind the user of scheduled posts.
 ---
 
-**Progetto sviluppato per il corso CCAI – Cognitive Computing Artificial Intelligence**
+**Project developed for the CCAI – Cognitive Computing Artificial Intelligence course**
+
